@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BLOOST | Fashion Store</title>
+<meta name="claude:search" content="A clothing store app for the UK Style 317 fashion brand. Shoppers pick sizes, add items to a cart and send the order on WhatsApp. Dark design with gold accents.">
+<style>
+:root{--bg:#14120f;--card:#221f1a;--ink:#f6f1e7;--mute:#aaa294;--gold:#d5ae55;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:14px 20px;z-index:2}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.logo{font-size:26px;font-weight:900;color:var(--gold)}
+a{color:var(--ink)}main{max-width:900px;margin:auto;padding:0 20px 40px}
+h1{font-size:clamp(48px,15vw,110px);line-height:.95;margin:40px 0 16px;font-weight:900}
+button,.btn{background:var(--gold);color:#14120f;border:0;border-radius:6px;padding:11px 16px;font:700 15px system-ui,sans-serif;text-decoration:none;display:inline-block;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.item{background:var(--card);border-radius:10px;padding:14px}
+.item svg{width:100%;height:190px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+select{background:var(--bg);color:var(--ink);border:1px solid #555;border-radius:6px;padding:10px}
+#cart li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #444}
+#cart ul{list-style:none;padding:0}.small{background:none;color:var(--gold);padding:0 6px}
+footer,.mute{color:var(--mute)}
+</style></head><body>
+<header><div class="logo">UK Style 317</div><a href="#cart">Cart (<span id="count">0</span>)</a></header>
+<main>
+<h1>Wear your style.</h1>
+<p class="mute">Discover your next fashion identity.</p>
+<p><a class="btn" href="#shop">Shop now</a></p>
+<h2 id="shop">Our collection</h2>
+<div class="grid" id="products"></div>
+<section id="cart"><h2>Your cart</h2><ul id="list"></ul><h3 id="total"></h3><a class="btn" id="order" target="_blank" rel="noopener">Order on WhatsApp</a></section>
+<h2>Contact us</h2>
+<p><a id="chat" target="_blank" rel="noopener">Chat on WhatsApp</a><br>Instagram: @yourbrand<br>Email: yourbrand@email.com</p>
+<footer>© 2026 UK Style 317. All rights reserved.</footer>
+</main>
+<script>
+// Put your WhatsApp number here: country code, no + or spaces
+const NUMBER="919048909389";
+const tee="M60 20 L85 12 Q100 28 115 12 L140 20 L180 55 L158 80 L142 68 V180 H58 V68 L42 80 L20 55Z";
+const jacket=tee+" M100 28 V180";
+const P=[["Premium Black T-Shirt",799,"#0a0a0a",tee],["Classic White T-Shirt",699,"#f4f1ea",tee],["Streetwear Jacket",1299,"#8a5a32",jacket]];
+let cart=[];try{cart=JSON.parse(localStorage.getItem("bloost"))||[]}catch(e){}
+const $=id=>document.getElementById(id);
+const wa=t=>"https://wa.me/"+NUMBER+"?text="+encodeURIComponent(t);
+$("products").innerHTML=P.map((p,i)=>`<div class="item"><svg viewBox="0 0 200 190" role="img" aria-label="${p[0]}"><path d="${p[3]}" fill="${p[2]}" stroke="#d5ae55" stroke-width="2"/></svg><h3>${p[0]}</h3><p>₹${p[1]}</p><div class="row"><select id="s${i}" aria-label="Size"><option>S</option><option selected>M</option><option>L</option><option>XL</option></select><button onclick="add(${i},this)">Add to cart</button></div></div>`).join("");
+function draw(){
+ const total=cart.reduce((s,c)=>s+P[c.i][1],0);
+ $("count").textContent=cart.length;
+ $("list").innerHTML=cart.map((c,n)=>`<li><span>${P[c.i][0]} (${c.s})</span><span>₹${P[c.i][1]}<button class="small" onclick="cart.splice(${n},1);draw()">Remove</button></span></li>`).join("")||"<li>Your cart is empty. Add something you like.</li>";
+ $("total").textContent=cart.length?"Total: ₹"+total:"";
+ $("order").style.display=cart.length?"":"none";
+ $("order").href=wa("Hello UK Style 317! I want to order:\n"+cart.map(c=>P[c.i][0]+", size "+c.s).join("\n")+"\nTotal: ₹"+total);
+ try{localStorage.setItem("bloost",JSON.stringify(cart))}catch(e){}
+}
+function add(i,b){cart.push({i,s:$("s"+i).value});draw();b.textContent="Added";setTimeout(()=>b.textContent="Add to cart",900)}
+$("chat").href=wa("Hello UK Style 317! I am interested in your clothing collection.");
+draw();
+</script>
+</body></html>
